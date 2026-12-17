@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WORD KIT（ワードキット）公式ポータル ｜ 文章点検＆スピーチ秒数ツール</title>
+<meta name="description" content="文章を貼るだけで一文の長さ・重複表現・ら抜き・文末連続・漢字率を自動点検し、速度別の読み上げ秒数と目標時間との差をリアルタイム計算！外部通信ゼロ・広告ゼロ・完全無料のWebツール。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="WORD KIT（ワードキット）公式紹介サイト">
+<meta property="og:description" content="文章点検＆スピーチ秒数シミュレーターがブラウザ内だけで完結！外部送信ゼロで安心・爆速の無料Webツール。">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" type="image/png" href="word-kit-icon-A-1024x1024.png">
+<link rel="apple-touch-icon" href="word-kit-icon-A-1024x1024.png">
+<style>
+  :root {
+    --bg-sky: #e0f2fe;
+    --bg-mint: #f0fdfa;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --ink-sub: #475569;
+    --sky: #0ea5e9;
+    --sky-dark: #0369a1;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --indigo: #4f46e5;
+    --amber: #f59e0b;
+    --font-sans: "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Meiryo", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 10% 8%, rgba(14, 165, 233, 0.22), transparent 42%),
+      radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.18), transparent 42%),
+      radial-gradient(circle at 80% 88%, rgba(79, 70, 229, 0.12), transparent 44%),
+      linear-gradient(175deg, var(--bg-sky) 0%, var(--bg-mint) 55%, #f8fafc 100%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 🌟 ナビバー */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 3px solid #bae6fd;
+  }
+
+  .nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+
+  .btn-back-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e0f2fe;
+    border: 2px solid #7dd3fc;
+    color: #0369a1;
+    text-decoration: none;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 900;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .btn-back-portal:hover { background: #bae6fd; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 900;
+    font-size: 1.05rem;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    object-fit: cover;
+    background: #fff;
+  }
+
+  .brand-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #0369a1;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #fff;
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 900;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--ink-sub);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+  .nav-links a:hover { color: #0284c7; }
+
+  .btn-nav-play {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff !important;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 900 !important;
+    border: 2px solid #075985;
+    box-shadow: 0 3px 0 #075985;
+    text-decoration: none;
+  }
+
+  .mobile-quick-nav {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 20px 10px;
+    border-top: 1px solid #e0f2fe;
+    scrollbar-width: none;
+  }
+  .mobile-quick-nav::-webkit-scrollbar { display: none; }
+  .mobile-quick-nav a {
+    flex-shrink: 0;
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    color: #0369a1;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 900;
+  }
+
+  /* 📝 ヒーロー */
+  .hero { padding: 52px 0 60px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2.5px solid #38bdf8;
+    color: #0369a1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 0 #bae6fd;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.15rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 18px;
+    color: #0f172a;
+  }
+
+  .hero h1 .hl {
+    background: linear-gradient(135deg, #0284c7 0%, #0d9488 55%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--ink-sub);
+    font-weight: 700;
+    margin-bottom: 26px;
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: 2.5px solid #075985;
+    box-shadow: 0 5px 0 #075985;
+    transition: transform 0.12s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2.5px solid #7dd3fc;
+    box-shadow: 0 5px 0 #bae6fd;
+    color: #0369a1;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 0.96rem;
+    padding: 14px 22px;
+    border-radius: 16px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    box-shadow: 0 6px 0 #bae6fd;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .stat-item strong { display: block; font-size: 1.2rem; font-weight: 900; color: #0284c7; }
+  .stat-item span { font-size: 0.72rem; color: var(--ink-sub); font-weight: 800; }
+
+  .hero-visual-card {
+    background: #ffffff;
+    border: 3.5px solid #38bdf8;
+    box-shadow: 0 10px 0 #7dd3fc, 0 22px 45px rgba(2, 132, 199, 0.12);
+    border-radius: 28px;
+    padding: 28px;
+    text-align: center;
+  }
+
+  .hero-icon-big {
+    width: 150px;
+    height: 150px;
+    border-radius: 34px;
+    box-shadow: 0 14px 32px rgba(2, 132, 199, 0.24);
+    margin: 0 auto 16px;
+    display: block;
+    background: #fff;
+  }
+
+  .hero-mini-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-pill {
+    background: #e0f2fe;
+    border: 1.5px solid #7dd3fc;
+    color: #0369a1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 900;
+  }
+
+  /* 共通セクション */
+  .section-wrap { padding: 52px 0; }
+  .section-head { text-align: center; margin-bottom: 32px; }
+  .section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #fff;
+    font-size: 0.74rem;
+    font-weight: 900;
+    padding: 4px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: clamp(1.5rem, 3.2vw, 2.15rem); font-weight: 900; margin-bottom: 10px; color: #0f172a; }
+  .section-desc { color: var(--ink-sub); font-size: 0.94rem; font-weight: 700; max-width: 680px; margin: 0 auto; }
+
+  /* 🧰 機能カード */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+  }
+  .tool-card {
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    box-shadow: 0 7px 0 #bae6fd;
+    border-radius: 22px;
+    padding: 24px;
+  }
+  .tool-card.spd-t { border-color: #0d9488; box-shadow: 0 7px 0 #99f6e4; }
+  .tool-card.chk-t { border-color: #4f46e5; box-shadow: 0 7px 0 #c7d2fe; }
+  .tool-card.edt-t { border-color: #0284c7; box-shadow: 0 7px 0 #bae6fd; }
+  .tool-card.vo-t  { border-color: #f59e0b; box-shadow: 0 7px 0 #fde68a; }
+
+  .tool-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .spd-t .tool-badge { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+  .chk-t .tool-badge { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+  .edt-t .tool-badge { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+  .vo-t  .tool-badge { background: linear-gradient(135deg, #d97706, #f59e0b); }
+
+  .tool-card h3 { font-size: 1.15rem; font-weight: 900; margin-bottom: 8px; color: #0f172a; }
+  .tool-card p { font-size: 0.86rem; font-weight: 700; color: var(--ink-sub); }
+  .tool-points { list-style: none; margin-top: 12px; display: grid; gap: 5px; font-size: 0.8rem; font-weight: 800; color: #334155; }
+
+  /* 🧪 お試しスタジオ */
+  .demo-shell {
+    background: #ffffff;
+    border: 3.5px solid #38bdf8;
+    box-shadow: 0 10px 0 #bae6fd, 0 22px 45px rgba(2, 132, 199, 0.10);
+    border-radius: 26px;
+    padding: 26px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .demo-block-title {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #0369a1;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-textarea {
+    width: 100%;
+    min-height: 170px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 2.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    resize: vertical;
+  }
+  .demo-textarea:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+  }
+  .demo-btn-sm {
+    border: 2px solid #7dd3fc;
+    background: #fff;
+    color: #0369a1;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #bae6fd;
+  }
+  .demo-btn-sm:active { transform: translateY(2px); }
+
+  .demo-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .demo-metric-box {
+    background: #f0f9ff;
+    border: 2px solid #bae6fd;
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+  .demo-metric-box strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #0369a1;
+  }
+  .demo-metric-box span {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--ink-sub);
+  }
+  .demo-speed-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .demo-speed-chip {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-weight: 900;
+    font-size: 0.76rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .demo-speed-chip.active {
+    border-color: #0d9488;
+    background: #f0fdfa;
+    color: #0f766e;
+  }
+  .demo-issues {
+    display: grid;
+    gap: 8px;
+  }
+  .demo-issue {
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    border-left: 5px solid #0284c7;
+    background: #f8fafc;
+    color: #334155;
+  }
+  .demo-issue.warn { border-left-color: #f59e0b; background: #fffbeb; color: #92400e; }
+  .demo-issue.ok   { border-left-color: #10b981; background: #ecfdf5; color: #065f46; }
+
+  /* 🛡️ 安心設計 */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .feat-card {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    box-shadow: 0 6px 0 #cbd5e1;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .feat-card h4 { font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; color: #0369a1; }
+  .feat-card p { font-size: 0.85rem; font-weight: 700; color: var(--ink-sub); }
+
+  /* ❓ FAQ */
+  .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: #ffffff;
+    border: 3px solid #bae6fd;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .faq-q {
+    padding: 16px 20px;
+    font-weight: 900;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-a {
+    display: none;
+    padding: 0 20px 16px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* 🏁 下部CTA */
+  .cta-box {
+    background: linear-gradient(135deg, #0284c7 0%, #0d9488 60%, #4f46e5 100%);
+    border: 4px solid #075985;
+    box-shadow: 0 10px 0 #075985;
+    border-radius: 26px;
+    padding: 40px 24px;
+    text-align: center;
+    color: #fff;
+  }
+  .cta-box h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .cta-box p { color: #e0f2fe; font-size: 0.94rem; font-weight: 700; margin-bottom: 22px; }
+  .cta-btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #0369a1;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 16px;
+    border: 2.5px solid #bae6fd;
+    box-shadow: 0 5px 0 #bae6fd;
+  }
+
+  .footer {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 36px 20px;
+    text-align: center;
+    margin-top: 40px;
+    border-top: 4px solid #38bdf8;
+    font-size: 0.82rem;
+  }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin: 12px 0; }
+  .footer-links a { color: #7dd3fc; text-decoration: none; font-weight: 800; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .demo-shell { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .mobile-quick-nav { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a href="#" onclick="openLogicaPortal(); return false;" class="btn-back-portal">🏠 ポータルへ</a>
+      <a href="#" class="brand">
+        <img id="navWordIcon" class="brand-icon" src="word-kit-icon-A-1024x1024.png" onerror="this.onerror=null;this.src=createWordKitIconDataUrl();" alt="WORD KIT">
+        <span class="brand-text">WORD KIT <span class="brand-badge">Ver 1.0</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#tools">主な機能</a></li>
+      <li><a href="#demo">お試し</a></li>
+      <li><a href="#safety">安心設計</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="index.html" class="btn-nav-play">📝 今すぐ使う</a></li>
+    </ul>
+  </div>
+  <nav class="mobile-quick-nav" aria-label="クイックナビ">
+    <a href="#tools">🧰 主な機能</a>
+    <a href="#demo">🧪 お試し</a>
+    <a href="#safety">🔒 外部送信ゼロ</a>
+    <a href="#faq">❓ FAQ</a>
+    <a href="index.html">🚀 起動する</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 📝 ヒーロー -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">⏱️ スピーチ秒数計算 × 🔍 文章自動点検 × 🔊 読み上げ練習</div>
+        <h1>「伝わる文章」と「ぴったりの秒数」を<br><span class="hl">貼り付けるだけで一発チェック！</span></h1>
+        <p class="hero-desc">
+          スピーチ原稿・動画台本・レポート・メール文を貼るだけで、一文の長さ・重複表現・ら抜き言葉・文末の連続・漢字率を自動点検！
+          さらに読み上げ速度ごとの秒数と目標時間との差もリアルタイムで計算します。<strong>外部送信ゼロ・広告ゼロ・完全無料</strong>です。
+        </p>
+        <div class="hero-actions">
+          <a href="index.html" class="btn-primary">📝 WORD KIT を開く ➔</a>
+          <a href="#demo" class="btn-secondary">🧪 ここでお試しする</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><strong>4段階+</strong><span>速度プリセット</span></div>
+          <div class="stat-item"><strong>100点</strong><span>読みやすさ採点</span></div>
+          <div class="stat-item"><strong>音声</strong><span>読み上げ＆タイマー</span></div>
+          <div class="stat-item"><strong>送信0</strong><span>完全ローカル動作</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <img id="heroWordIcon" class="hero-icon-big" src="word-kit-icon-A-1024x1024.png" onerror="this.onerror=null;this.src=createWordKitIconDataUrl();" alt="WORD KIT アイコン">
+        <h2 style="font-size:1.3rem; font-weight:900; color:#0369a1;">WORD KIT</h2>
+        <p style="font-size:0.86rem; color:var(--ink-sub); font-weight:700; margin-top:6px;">
+          発表前のタイム計測も、提出前の文章チェックも<br>この1画面でサクッと完了！
+        </p>
+        <div class="hero-mini-pills">
+          <span class="mini-pill">🆓 完全無料</span>
+          <span class="mini-pill">🔒 外部通信ゼロ</span>
+          <span class="mini-pill">🖍️ 本文ハイライト</span>
+          <span class="mini-pill">📱 PWA対応</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🧰 主な機能 -->
+  <section id="tools" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">4 KEY FEATURES</span>
+      <h2 class="section-title">書く・直す・話すを支える 4つの機能</h2>
+      <p class="section-desc">タイトル画面から「スピーチ秒数モード」「文章点検モード」を選んで、すぐ作業に入れます。</p>
+    </div>
+
+    <div class="tools-grid">
+      <div class="tool-card spd-t">
+        <span class="tool-badge">⏱️ SPEECH TIMER</span>
+        <h3>⏱️ スピーチ秒数計算</h3>
+        <p>ゆっくり(250字/分)〜早口(420字/分)の4段階プリセットとスライダー微調整で、正確な読み上げ秒数を算出します。</p>
+        <ul class="tool-points">
+          <li>✔ 句読点「。」「、」や改行の間(ポーズ)を加味</li>
+          <li>✔ 目標時間（30秒〜5分・カスタム）との差を表示</li>
+          <li>✔ 原稿用紙(400字)換算もリアルタイム計算</li>
+        </ul>
+      </div>
+
+      <div class="tool-card chk-t">
+        <span class="tool-badge">🔍 TEXT INSPECTOR</span>
+        <h3>🔍 文章点検レポート</h3>
+        <p>読みにくい長文やミスの予兆を自動で検出して100点満点で採点！指摘箇所は本文ハイライトでもすぐ確認できます。</p>
+        <ul class="tool-points">
+          <li>✔ 長い一文・文末の連続・括弧の閉じ忘れを検出</li>
+          <li>✔ 「まず最初に」等の重複表現・ら抜き言葉チェック</li>
+          <li>✔ 漢字／ひらがな／カタカナ／英数記号の割合バー</li>
+        </ul>
+      </div>
+
+      <div class="tool-card edt-t">
+        <span class="tool-badge">📝 SMART EDITOR</span>
+        <h3>📝 快適エディタ＆整形</h3>
+        <p>貼り付け・空白整形・戻す(Undo)・コピーがワンボタン。入力した内容はブラウザ内に自動保存されます。</p>
+        <ul class="tool-points">
+          <li>✔ 文字数(空白込)・実質文字数・文の数を即表示</li>
+          <li>✔ 余分な空白や改行を整える「空白整形」ボタン</li>
+          <li>✔ ワンクリックでサンプル文章を試せる</li>
+        </ul>
+      </div>
+
+      <div class="tool-card vo-t">
+        <span class="tool-badge">🔊 VOICE &amp; PRACTICE</span>
+        <h3>🔊 音声読み上げ＆練習タイマー</h3>
+        <p>書いた原稿をブラウザ音声で実際に読み上げて耳で確認！本番用のストップウォッチタイマーも搭載しています。</p>
+        <ul class="tool-points">
+          <li>✔ 不自然な箇所を音で聴いて見つけられる</li>
+          <li>✔ 練習タイマー（00:00.0）で実測タイムを比較</li>
+          <li>✔ スマホでも見やすいレスポンシブ設計</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🧪 お試しスタジオ -->
+  <section id="demo" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">TRY IT NOW</span>
+      <h2 class="section-title">🧪 この場ですぐにお試し！ミニ点検＆秒数体験</h2>
+      <p class="section-desc">下のボックスに文章を入力・編集すると、文字数・推定秒数・かんたん文章チェックがリアルタイムで動きます。</p>
+    </div>
+
+    <div class="demo-shell">
+      <div>
+        <div class="demo-block-title">
+          <span>① 文章を入力・編集してみる</span>
+          <button type="button" id="demoSampleBtn" class="demo-btn-sm">✨ サンプルに戻す</button>
+        </div>
+        <textarea id="demoText" class="demo-textarea" placeholder="ここに文章を入力してみてください..."></textarea>
+      </div>
+
+      <div>
+        <div class="demo-block-title">② リアルタイム計測＆かんたん点検</div>
+        <div class="demo-metrics">
+          <div class="demo-metric-box"><strong id="demoChars">0</strong><span>実質文字数</span></div>
+          <div class="demo-metric-box"><strong id="demoSec">0秒</strong><span>推定秒数</span></div>
+          <div class="demo-metric-box"><strong id="demoSentences">0</strong><span>文の数</span></div>
+        </div>
+
+        <div class="demo-speed-row" aria-label="速度切り替え">
+          <button type="button" class="demo-speed-chip" data-cpm="250">ゆっくり 250字/分</button>
+          <button type="button" class="demo-speed-chip active" data-cpm="300">標準 300字/分</button>
+          <button type="button" class="demo-speed-chip" data-cpm="420">早口 420字/分</button>
+        </div>
+
+        <div id="demoIssues" class="demo-issues"></div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <a href="index.html" class="demo-btn-sm" style="display:inline-block; text-decoration:none; background:#0284c7; color:#fff; border-color:#075985; box-shadow:0 3px 0 #075985; padding:9px 16px; font-size:0.84rem;">📝 本番の WORD KIT で全機能を使う ➔</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔒 安心設計 -->
+  <section id="safety" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">SAFE &amp; PRIVATE</span>
+      <h2 class="section-title">機密原稿も安心の完全ローカル設計</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><h4>🔒 外部送信ゼロ（`connect-src 'none'`）</h4><p>貼り付けたスピーチ原稿やメール下書きは、一切外部サーバーへ送信されず自分の端末内だけで処理されます。</p></div>
+      <div class="feat-card"><h4>🚫 広告ゼロ・登録不要</h4><p>集中を妨げる広告やアカウント登録は一切ありません。開いた瞬間からすぐに原稿チェックを始められます。</p></div>
+      <div class="feat-card"><h4>💾 自動保存＆Undo対応</h4><p>入力中の文章や速度設定はブラウザ内に自動保存。空白整形なども「戻す」ボタンでいつでもやり直せます。</p></div>
+      <div class="feat-card"><h4>📱 ホーム画面追加（PWA）</h4><p>スマホやタブレットのホーム画面に追加すれば、専用アイコン付きでアプリのように1タップで起動できます。</p></div>
+    </div>
+  </section>
+
+  <!-- ❓ FAQ -->
+  <section id="faq" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">FAQ</span>
+      <h2 class="section-title">よくある質問</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 入力した文章が外部に保存されたりAI学習に使われたりしませんか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい、外部通信を遮断した設計（`connect-src 'none'`）のため、文章データは外部へ一切送信されません。仕事や学校の大切な原稿でも安心して使えます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. スピーチの秒数計算はどれくらい正確ですか？</span><span>＋</span></div>
+        <div class="faq-a">A. 1分あたりの文字数（標準300字/分）に加え、句読点「。」「、」や改行での自然な間（ポーズ）を加味して算出しています。さらに練習タイマーで実測もできます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 完全無料・文字数制限なしでずっと使えますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい！完全無料・広告ゼロ・登録不要で何度でもお使いいただけます。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🏁 CTA -->
+  <section class="container section-wrap">
+    <div class="cta-box">
+      <h2>文章の点検もタイム計測も、今すぐサクッと仕上げよう！</h2>
+      <p>完全無料・広告ゼロ・外部送信ゼロ。ブラウザから今すぐ『WORD KIT』を使えます。</p>
+      <a href="index.html" class="cta-btn-white">📝 WORD KIT を起動する ➔</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div style="font-weight:900; color:#fff;">WORD KIT ｜ 文章点検＆スピーチ秒数ツール</div>
+    <div class="footer-links">
+      <a href="#" onclick="openLogicaPortal(); return false;">🏠 ポータルへ戻る</a>
+      <a href="#tools">主な機能</a>
+      <a href="#demo">お試し体験</a>
+      <a href="index.html">アプリを起動</a>
+    </div>
+    <div>&copy; 2026 LOGICA Project. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script>
+/* 📝 WORD KIT 公式アイコン生成（未配置時のフォールバック） */
+function createWordKitIconDataUrl() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.scale(0.5, 0.5);
+  const W = 1024, H = 1024, R = 224;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(R, 0); ctx.lineTo(W - R, 0); ctx.quadraticCurveTo(W, 0, W, R);
+  ctx.lineTo(W, H - R); ctx.quadraticCurveTo(W, H, W - R, H);
+  ctx.lineTo(R, H); ctx.quadraticCurveTo(0, H, 0, H - R);
+  ctx.lineTo(0, R); ctx.quadraticCurveTo(0, 0, R, 0);
+  ctx.closePath(); ctx.clip();
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0ea5e9');
+  bg.addColorStop(0.55, '#0284c7');
+  bg.addColorStop(1, '#0d9488');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // 中央ドキュメントカード
+  ctx.save();
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.22)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 12;
+  ctx.beginPath();
+  ctx.roundRect(220, 190, 540, 640, 56);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
+
+  // 文章ライン
+  const lines = [
+    { y: 295, w: 320, col: '#0284c7' },
+    { y: 380, w: 400, col: '#cbd5e1' },
+    { y: 455, w: 360, col: '#cbd5e1' },
+    { y: 530, w: 280, col: '#cbd5e1' },
+    { y: 605, w: 340, col: '#cbd5e1' }
+  ];
+  lines.forEach(l => {
+    ctx.beginPath();
+    ctx.roundRect(285, l.y, l.w, 34, 17);
+    ctx.fillStyle = l.col;
+    ctx.fill();
+  });
+
+  // 右下タイマー＆チェックバッジ
+  ctx.beginPath();
+  ctx.arc(730, 720, 132, 0, Math.PI * 2);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fill();
+  ctx.lineWidth = 16;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(676, 720);
+  ctx.lineTo(714, 758);
+  ctx.lineTo(786, 682);
+  ctx.lineWidth = 26;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  ctx.restore();
+  return c.toDataURL('image/png');
+}
+
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+function openLogicaPortal() {
+  const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  window.location.href = isLocal ? '../ロジカ・ポータル/index.html' : 'https://bio-labo.github.io/';
+}
+
+/* 🧪 お試しミニ点検＆秒数体験 */
+(function initWordDemo() {
+  const textarea = document.getElementById('demoText');
+  const sampleBtn = document.getElementById('demoSampleBtn');
+  const charsEl = document.getElementById('demoChars');
+  const secEl = document.getElementById('demoSec');
+  const sentEl = document.getElementById('demoSentences');
+  const issuesEl = document.getElementById('demoIssues');
+  const chips = Array.from(document.querySelectorAll('.demo-speed-chip'));
+  if (!textarea) return;
+
+  const SAMPLE =
+    '皆さんこんにちは。今日はわかりやすい文章のコツをお話しします。\n' +
+    'まず最初に意識したいのは一文を短くすることです。声に出して読むと見れるポイントも増えます。';
+  let cpm = 300;
+
+  function formatSec(sec) {
+    const s = Math.round(sec);
+    if (s < 60) return s + '秒';
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + '分' + (r ? r + '秒' : '');
+  }
+
+  function update() {
+    const text = textarea.value;
+    const speakChars = text.replace(/[\s\n\r、。,.!?！？「」『』（）()]/g, '').length;
+    const sentences = text.split(/[。！？!?]+/).filter(s => s.trim().length > 0).length;
+    const pauses = (text.match(/[。！？!?]/g) || []).length * 0.6 + (text.match(/[、,]/g) || []).length * 0.25;
+    const totalSec = speakChars > 0 ? (speakChars / cpm) * 60 + pauses : 0;
+
+    charsEl.textContent = speakChars;
+    secEl.textContent = formatSec(totalSec);
+    sentEl.textContent = sentences;
+
+    const list = [];
+    if (!text.trim()) {
+      list.push({ cls: '', msg: '💡 文章を入力すると、ここに点検ポイントが表示されます。' });
+    } else {
+      if (/まず最初に|一番最初|後で後悔|頭痛が痛い|必ず必要/.test(text)) {
+        list.push({ cls: 'warn', msg: '⚠️ 重複表現が見つかりました（例：「まず最初に」→「まず」または「最初に」）。' });
+      }
+      if (/(?:見|食べ|来|寝|起き|出|着|考え)れ(?:る|ます|ない|た)/.test(text)) {
+        list.push({ cls: 'warn', msg: '⚠️ ら抜き言葉の可能性があります（例：「見れる」→「見られる」）。' });
+      }
+      const longOne = text.split(/[。！？!?\n]+/).find(s => s.trim().length >= 80);
+      if (longOne) {
+        list.push({ cls: 'warn', msg: '⚠️ 80文字以上の長い一文があります。途中で区切ると聞きやすくなります。' });
+      }
+      if (list.length === 0) {
+        list.push({ cls: 'ok', msg: '✅ 大きな重複・ら抜き・長文の偏りは見つかりませんでした！' });
+      }
+    }
+
+    issuesEl.innerHTML = '';
+    list.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'demo-issue' + (item.cls ? ' ' + item.cls : '');
+      div.textContent = item.msg;
+      issuesEl.appendChild(div);
+    });
+  }
+
+  chips.forEach(btn => {
+    btn.addEventListener('click', () => {
+      chips.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cpm = Number(btn.dataset.cpm) || 300;
+      update();
+    });
+  });
+
+  sampleBtn.addEventListener('click', () => {
+    textarea.value = SAMPLE;
+    update();
+  });
+
+  textarea.addEventListener('input', update);
+  textarea.value = SAMPLE;
+  update();
+})();
+</script>
+</body>
+</html>

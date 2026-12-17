@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WORD KIT" />
+  <title>WORD KIT｜文章点検＆スピーチ秒数ツール</title>
+  <link rel="icon" type="image/png" href="word-kit-icon-A-1024x1024.png" />
+  <link rel="shortcut icon" type="image/png" href="word-kit-icon-A-1024x1024.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="word-kit-icon-A-1024x1024.png" />
+  <link rel="apple-touch-icon-precomposed" href="word-kit-icon-A-1024x1024.png" />
+  <style>
+    :root {
+      --bg-top: #e0f2fe;
+      --bg-mid: #f0fdfa;
+      --bg-bot: #f8fafc;
+      --card: #ffffff;
+      --card-border: #bae6fd;
+      --card-shadow: #7dd3fc;
+      --ink: #0f172a;
+      --ink-sub: #475569;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --soft: #f1f5f9;
+      --sky: #0ea5e9;
+      --sky-dark: #0369a1;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --indigo: #4f46e5;
+      --indigo-dark: #3730a3;
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --red: #ef4444;
+      --red-dark: #b91c1c;
+      --font-head: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+      --font-body: "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(14, 165, 233, 0.22), transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.18), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(99, 102, 241, 0.12), transparent 44%),
+        linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bg-dots {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(14, 165, 233, 0.14) 2px, transparent 2px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: none;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      user-select: none;
+    }
+    .btn:active {
+      transform: translateY(2px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #0369a1, 0 8px 18px rgba(2, 132, 199, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 #0369a1;
+    }
+    .btn-teal {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #0f766e, 0 8px 18px rgba(13, 148, 136, 0.22);
+    }
+    .btn-teal:active:not(:disabled) {
+      box-shadow: 0 2px 0 #0f766e;
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #b45309;
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 2px 0 #b45309;
+    }
+    .btn-soft {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--card-border);
+      box-shadow: 0 3px 0 #bae6fd;
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: #f0f9ff;
+    }
+    .btn-soft:active:not(:disabled) {
+      box-shadow: 0 1px 0 #bae6fd;
+    }
+    .btn-sm {
+      min-height: 40px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      border-radius: 11px;
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-bottom: 5px solid var(--card-shadow);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.08);
+    }
+    .card-teal {
+      border-color: #99f6e4;
+      border-bottom-color: #5eead4;
+    }
+    .card-indigo {
+      border-color: #c7d2fe;
+      border-bottom-color: #a5b4fc;
+    }
+    .card-amber {
+      border-color: #fde68a;
+      border-bottom-color: #fcd34d;
+    }
+
+    /* ===== Title Screen ===== */
+    .title-screen {
+      min-height: calc(100dvh - 56px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+    .title-hero {
+      width: 100%;
+      max-width: 720px;
+      text-align: center;
+      padding: 36px 26px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: var(--sky-dark);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-family: var(--font-head);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .title-icon-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+      box-shadow: 0 8px 0 #0369a1, 0 16px 30px rgba(14, 165, 233, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .title-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .title-logo {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #0369a1 0%, #0d9488 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .title-catch {
+      font-family: var(--font-head);
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .title-desc {
+      color: var(--ink-sub);
+      font-size: 0.94rem;
+      max-width: 540px;
+      margin: 0 auto 24px;
+    }
+    .title-modes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .mode-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .mode-card:hover {
+      border-color: var(--sky);
+      background: #f0f9ff;
+      transform: translateY(-2px);
+    }
+    .mode-card-head {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-card-sub {
+      font-size: 0.84rem;
+      color: var(--ink-sub);
+    }
+    .title-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+    .title-cta .btn-primary {
+      min-width: 240px;
+      font-size: 1.05rem;
+      min-height: 52px;
+    }
+
+    /* ===== Top Header (Workspace) ===== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mini-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #0369a1;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-mini-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-mini-title {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .brand-mini-sub {
+      font-size: 0.78rem;
+      color: var(--ink-sub);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== Main Grid ===== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Editor ===== */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .text-input {
+      width: 100%;
+      min-height: 270px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.75;
+      resize: vertical;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--sky);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+    }
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .metric-pill {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.18rem;
+      color: var(--sky-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .metric-lbl {
+      font-size: 0.76rem;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    /* ===== Speech Card ===== */
+    .speech-hero {
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.22);
+    }
+    .speech-hero-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .speech-label {
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+    .speech-time-main {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: clamp(2rem, 5vw, 2.55rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+    .speech-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.86rem;
+      opacity: 0.95;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      min-height: 48px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      transition: all 0.14s;
+    }
+    .preset-btn span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+    .preset-btn.active {
+      border-color: var(--teal);
+      background: #f0fdfa;
+      color: var(--teal-dark);
+      box-shadow: 0 3px 0 #5eead4;
+    }
+    .preset-btn.active span {
+      color: var(--teal);
+    }
+
+    .slider-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--teal);
+      height: 28px;
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--ink-sub);
+      margin-top: 6px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .target-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .target-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .target-select, .target-num {
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .target-num {
+      width: 96px;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .progress-fill.warn {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+    }
+    .progress-fill.over {
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+    }
+    .target-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-sub);
+    }
+
+    .speech-tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--ink);
+      min-height: 40px;
+    }
+
+    /* ===== Inspection Card ===== */
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .score-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-head);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .score-circle.warn {
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    }
+    .score-circle.bad {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    }
+    .score-num {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .score-unit {
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .score-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .score-grade {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+    .score-summary {
+      font-size: 0.85rem;
+      color: var(--ink-sub);
+    }
+
+    .char-ratio-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .ratio-kanji { background: #4f46e5; }
+    .ratio-hiragana { background: #0ea5e9; }
+    .ratio-katakana { background: #10b981; }
+    .ratio-other { background: #94a3b8; }
+    .ratio-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-sub);
+      margin-bottom: 14px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink-sub);
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .tab-btn.active {
+      background: #eef2ff;
+      border-color: var(--indigo);
+      color: var(--indigo-dark);
+    }
+
+    .issue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .issue-item {
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      border-left-width: 5px;
+      padding: 11px 13px;
+      background: #ffffff;
+    }
+    .issue-item.level-error {
+      border-left-color: var(--red);
+      background: #fef2f2;
+    }
+    .issue-item.level-warn {
+      border-left-color: var(--amber);
+      background: #fffbeb;
+    }
+    .issue-item.level-info {
+      border-left-color: var(--sky);
+      background: #f0f9ff;
+    }
+    .issue-item.level-ok {
+      border-left-color: var(--emerald);
+      background: #ecfdf5;
+    }
+    .issue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .issue-tag {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+    .issue-body {
+      font-size: 0.85rem;
+      color: var(--ink-sub);
+      word-break: break-word;
+    }
+    .issue-snippet {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 0.83rem;
+      color: var(--ink);
+    }
+
+    .highlight-preview {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      max-height: 420px;
+      overflow-y: auto;
+      font-size: 0.95rem;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hl-warn {
+      background: #fef08a;
+      border-bottom: 2px solid #d97706;
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+    .hl-error {
+      background: #fecaca;
+      border-bottom: 2px solid #dc2626;
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+    .hl-long {
+      background: #e0f2fe;
+      border-bottom: 2px dashed #0284c7;
+      border-radius: 4px;
+      padding: 1px 2px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: var(--font-head);
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 12px 12px 36px;
+      }
+      .card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+      .title-modes {
+        grid-template-columns: 1fr;
+      }
+      .quick-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .preset-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .text-input {
+        min-height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-dots" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ===== タイトル画面 ===== -->
+    <section id="titleScreen" class="title-screen" aria-label="タイトル画面">
+      <div class="card title-hero">
+        <div class="title-icon-wrap">
+          <img src="word-kit-icon-A-1024x1024.png" alt="WORD KIT 公式アイコン" />
+        </div>
+        <h1 class="title-logo">WORD KIT</h1>
+        <p class="title-catch">文章点検 ＆ スピーチ秒数シミュレーター</p>
+        <p class="title-desc">
+          文章を貼り付けるだけで「一文の長さ・重複表現・ら抜き・文末連続・表記バランス」を自動点検し、速度別の読み上げ秒数と目標時間との差をリアルタイムに計算します。完全ローカル動作で入力内容は外部へ送信されません。
+        </p>
+
+        <div class="title-modes">
+          <div class="mode-card" id="btnModeSpeech" role="button" tabindex="0">
+            <div class="mode-card-head">⏱️ スピーチ秒数モード</div>
+            <div class="mode-card-sub">読み上げ速度（4段階＋微調整）と句読点の間から、発表・動画台本の正確な秒数を算出。</div>
+          </div>
+          <div class="mode-card" id="btnModeCheck" role="button" tabindex="0">
+            <div class="mode-card-head">🔍 文章点検モード</div>
+            <div class="mode-card-sub">長い一文・文末の連続・重複表現・括弧の閉じ忘れ・漢字率などを即座にチェック。</div>
+          </div>
+        </div>
+
+        <div class="title-cta">
+          <button type="button" class="btn btn-primary" id="btnStartTool">▶ ツールをはじめる</button>
+          <button type="button" class="btn btn-soft" id="btnStartSample">📝 サンプル文章で試す</button>
+          <button type="button" class="btn btn-soft" id="btnReload">🔄 再読込</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== メインワークスペース ===== -->
+    <main id="workspaceScreen" class="hidden" aria-label="WORD KIT メイン画面">
+      <header class="topbar">
+        <div class="brand-mini">
+          <div class="brand-mini-icon">
+            <img src="word-kit-icon-A-1024x1024.png" alt="WORD KIT 公式アイコン" />
+          </div>
+          <div>
+            <div class="brand-mini-title">WORD KIT</div>
+            <div class="brand-mini-sub">文章点検 ＆ スピーチ秒数ツール</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="btnBackTitle">🏠 タイトル</button>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <!-- 左カラム：文章入力＋スピーチ秒数 -->
+        <div class="col-stack">
+          <section class="card" aria-label="文章入力エリア">
+            <div class="section-head">
+              <h2 class="section-title">📝 文章を入力・貼り付け</h2>
+              <div class="editor-toolbar">
+                <button type="button" class="btn btn-soft btn-sm" id="btnPaste">📋 貼り付け</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnSample">✨ サンプル</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnCleanFormat">🧹 空白整形</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnUndo" disabled>↩ 戻す</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnCopyText">📄 コピー</button>
+                <button type="button" class="btn btn-soft btn-sm" id="btnClear">🗑️ クリア</button>
+              </div>
+            </div>
+
+            <textarea id="sourceText" class="text-input" placeholder="ここにスピーチ原稿・台本・レポート・メール文などを貼り付けてください。入力するとリアルタイムで点検結果と読み上げ秒数が更新されます。"></textarea>
+
+            <div class="quick-metrics">
+              <div class="metric-pill">
+                <div class="metric-val" id="mTotalChars">0</div>
+                <div class="metric-lbl">文字数（空白込）</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-val" id="mSpeakChars">0</div>
+                <div class="metric-lbl">実質文字数</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-val" id="mSentences">0</div>
+                <div class="metric-lbl">文の数</div>
+              </div>
+              <div class="metric-pill">
+                <div class="metric-val" id="mGenko">0.0</div>
+                <div class="metric-lbl">原稿用紙(400字)</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card-teal" id="speechCard" aria-label="スピーチ秒数計算">
+            <div class="section-head">
+              <h2 class="section-title">⏱️ スピーチ・読み上げ秒数</h2>
+            </div>
+
+            <div class="speech-hero">
+              <div class="speech-hero-top">
+                <span class="speech-label">推定読み上げ時間</span>
+                <span class="speech-label" id="speedBadge">標準（300字/分）</span>
+              </div>
+              <div class="speech-time-main" id="speechTimeDisplay">0秒</div>
+              <div class="speech-sub-row">
+                <span id="speechExactSec">合計 0.0 秒</span>
+                <span id="speechPauseInfo">間の加算：0.0 秒</span>
+              </div>
+            </div>
+
+            <div class="preset-row" role="group" aria-label="読み上げ速度プリセット">
+              <button type="button" class="preset-btn" data-cpm="250">ゆっくり<span>250字/分</span></button>
+              <button type="button" class="preset-btn active" data-cpm="300">標準<span>300字/分</span></button>
+              <button type="button" class="preset-btn" data-cpm="360">少し速め<span>360字/分</span></button>
+              <button type="button" class="preset-btn" data-cpm="420">早口・動画<span>420字/分</span></button>
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-head">
+                <label for="cpmSlider">速度の微調整</label>
+                <span id="cpmValueLabel">300 文字/分</span>
+              </div>
+              <input type="range" id="cpmSlider" class="range-input" min="150" max="550" step="10" value="300" />
+              <label class="toggle-row">
+                <span>句読点「。」「、」や改行の間（ポーズ）を加味する</span>
+                <input type="checkbox" id="includePauses" checked />
+              </label>
+            </div>
+
+            <div class="target-box">
+              <div class="target-controls">
+                <label for="targetPreset" style="font-size:0.86rem;font-weight:700;">目標時間：</label>
+                <select id="targetPreset" class="target-select">
+                  <option value="0">設定しない</option>
+                  <option value="30">30秒（ショート）</option>
+                  <option value="60" selected>1分（60秒）</option>
+                  <option value="90">1分30秒（90秒）</option>
+                  <option value="180">3分（180秒）</option>
+                  <option value="300">5分（300秒）</option>
+                  <option value="custom">カスタム秒</option>
+                </select>
+                <input type="number" id="targetCustomSec" class="target-num hidden" min="5" max="7200" value="60" aria-label="目標秒数" />
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="targetProgress"></div>
+              </div>
+              <div class="target-status" id="targetStatus">文章を入力すると目標時間との差を表示します。</div>
+            </div>
+
+            <div class="speech-tools-row">
+              <button type="button" class="btn btn-teal btn-sm" id="btnSpeakToggle">🔊 音声で読み上げ</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnTimerToggle">⏱️ 練習タイマー開始</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btnTimerReset">↺ 00:00</button>
+              <div class="timer-pill" id="practiceTimerDisplay" aria-live="polite">00:00.0</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 右カラム：文章点検 -->
+        <div class="col-stack">
+          <section class="card card-indigo" id="checkCard" aria-label="文章点検結果">
+            <div class="section-head">
+              <h2 class="section-title">🔍 文章点検レポート</h2>
+            </div>
+
+            <div class="score-banner">
+              <div class="score-circle" id="scoreCircle">
+                <div class="score-num" id="scoreValue">--</div>
+                <div class="score-unit">点</div>
+              </div>
+              <div class="score-meta">
+                <div class="score-grade" id="scoreGrade">文章を入力してください</div>
+                <div class="score-summary" id="scoreSummary">長すぎる文、文末の連続、重複表現、ら抜き言葉、括弧の対応などを自動チェックします。</div>
+              </div>
+            </div>
+
+            <div class="char-ratio-bar" aria-label="文字種の割合">
+              <div class="ratio-kanji" id="barKanji" style="width:0%"></div>
+              <div class="ratio-hiragana" id="barHiragana" style="width:0%"></div>
+              <div class="ratio-katakana" id="barKatakana" style="width:0%"></div>
+              <div class="ratio-other" id="barOther" style="width:0%"></div>
+            </div>
+            <div class="ratio-legend" id="ratioLegend">
+              <span><i class="legend-dot ratio-kanji"></i>漢字 0%</span>
+              <span><i class="legend-dot ratio-hiragana"></i>ひらがな 0%</span>
+              <span><i class="legend-dot ratio-katakana"></i>カタカナ 0%</span>
+              <span><i class="legend-dot ratio-other"></i>英数・記号 0%</span>
+            </div>
+
+            <div class="tab-row" role="tablist">
+              <button type="button" class="tab-btn active" id="tabIssues" role="tab" aria-selected="true">📋 指摘リスト (<span id="issueCount">0</span>)</button>
+              <button type="button" class="tab-btn" id="tabPreview" role="tab" aria-selected="false">🖍️ 本文ハイライト</button>
+            </div>
+
+            <div id="issuesPanel" class="issue-list">
+              <div class="issue-item level-info">
+                <div class="issue-head"><span>待機中</span><span class="issue-tag">案内</span></div>
+                <div class="issue-body">左の入力欄に文章を貼り付けると、ここに点検結果が表示されます。</div>
+              </div>
+            </div>
+
+            <div id="previewPanel" class="highlight-preview hidden"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "word_kit_state_v1";
+
+      const SAMPLE_TEXT =
+        "皆さんこんにちは。今日は、私が毎日続けている文章をわかりやすく書くコツについてお話しします。\n" +
+        "まず最初に意識しているのは、一文を短く区切ることです。たとえば、伝えたい情報を一つの文にすべて詰め込んでしまうと、聞いている人が途中で話の筋を見失ってしまいやすくなるため、できるだけ一文あたり五十文字から六十文字以内を目安に区切るように心がけています。\n" +
+        "次に大切なのは、同じ語尾を連続させないことです。語尾が同じだと単調に聞こえます。リズムよく話す工夫が必要です。声に出して確認すると見れるポイントも増えます。\n" +
+        "ぜひ皆さんのスピーチやプレゼンでも試してみてください。";
+
+      const REDUNDANT_RULES = [
+        { pattern: /まず最初に/g, hint: "「まず」と「最初」が重複しています（例：「まず」「最初に」のどちらか一方に）。" },
+        { pattern: /一番最初/g, hint: "「一番」と「最初」が重複しています（例：「最初」）。" },
+        { pattern: /後で後悔/g, hint: "「後で」と「後悔」が重複しています（例：「後悔する」）。" },
+        { pattern: /頭痛が痛い/g, hint: "意味が重複しています（例：「頭が痛い」「頭痛がする」）。" },
+        { pattern: /必ず必要/g, hint: "意味が重複しています（例：「必要」「不可欠」）。" },
+        { pattern: /過半数を超える/g, hint: "「過半数」に「超える」の意味が含まれます（例：「過半数を占める」「半数を超える」）。" },
+        { pattern: /違和感を感じる/g, hint: "「感じる」が重複しています（例：「違和感を覚える」「違和感がある」）。" },
+        { pattern: /犯罪を犯す/g, hint: "意味が重複しています（例：「罪を犯す」）。" },
+        { pattern: /約.{1,10}(?:くらい|ぐらい|ほど)/g, hint: "「約」と「くらい／ほど」が重複しています（どちらか一方に）。" },
+        { pattern: /各.{1,8}ごと/g, hint: "「各」と「ごと」が重複している可能性があります。" }
+      ];
+
+      const RANUKI_RULES = [
+        { pattern: /食べれ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「食べられる」）。" },
+        { pattern: /見れ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「見られる」）。" },
+        { pattern: /来れ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「来られる」）。" },
+        { pattern: /寝れ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「寝られる」）。" },
+        { pattern: /起きれ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「起きられる」）。" },
+        { pattern: /出れ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「出られる」）。" },
+        { pattern: /着れ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「着られる」）。" },
+        { pattern: /考えれ(?:る|ます|ない|た|ば)/g, hint: "ら抜き言葉の可能性があります（例：「考えられる」）。" }
+      ];
+
+      const el = {
+        titleScreen: document.getElementById("titleScreen"),
+        workspaceScreen: document.getElementById("workspaceScreen"),
+        btnStartTool: document.getElementById("btnStartTool"),
+        btnStartSample: document.getElementById("btnStartSample"),
+        btnModeSpeech: document.getElementById("btnModeSpeech"),
+        btnModeCheck: document.getElementById("btnModeCheck"),
+        btnReload: document.getElementById("btnReload"),
+        btnBackTitle: document.getElementById("btnBackTitle"),
+
+        sourceText: document.getElementById("sourceText"),
+        btnPaste: document.getElementById("btnPaste"),
+        btnSample: document.getElementById("btnSample"),
+        btnCleanFormat: document.getElementById("btnCleanFormat"),
+        btnUndo: document.getElementById("btnUndo"),
+        btnCopyText: document.getElementById("btnCopyText"),
+        btnClear: document.getElementById("btnClear"),
+
+        mTotalChars: document.getElementById("mTotalChars"),
+        mSpeakChars: document.getElementById("mSpeakChars"),
+        mSentences: document.getElementById("mSentences"),
+        mGenko: document.getElementById("mGenko"),
+
+        speechCard: document.getElementById("speechCard"),
+        speechTimeDisplay: document.getElementById("speechTimeDisplay"),
+        speedBadge: document.getElementById("speedBadge"),
+        speechExactSec: document.getElementById("speechExactSec"),
+        speechPauseInfo: document.getElementById("speechPauseInfo"),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+        cpmSlider: document.getElementById("cpmSlider"),
+        cpmValueLabel: document.getElementById("cpmValueLabel"),
+        includePauses: document.getElementById("includePauses"),
+        targetPreset: document.getElementById("targetPreset"),
+        targetCustomSec: document.getElementById("targetCustomSec"),
+        targetProgress: document.getElementById("targetProgress"),
+        targetStatus: document.getElementById("targetStatus"),
+        btnSpeakToggle: document.getElementById("btnSpeakToggle"),
+        btnTimerToggle: document.getElementById("btnTimerToggle"),
+        btnTimerReset: document.getElementById("btnTimerReset"),
+        practiceTimerDisplay: document.getElementById("practiceTimerDisplay"),
+
+        checkCard: document.getElementById("checkCard"),
+        scoreCircle: document.getElementById("scoreCircle"),
+        scoreValue: document.getElementById("scoreValue"),
+        scoreGrade: document.getElementById("scoreGrade"),
+        scoreSummary: document.getElementById("scoreSummary"),
+        barKanji: document.getElementById("barKanji"),
+        barHiragana: document.getElementById("barHiragana"),
+        barKatakana: document.getElementById("barKatakana"),
+        barOther: document.getElementById("barOther"),
+        ratioLegend: document.getElementById("ratioLegend"),
+        tabIssues: document.getElementById("tabIssues"),
+        tabPreview: document.getElementById("tabPreview"),
+        issueCount: document.getElementById("issueCount"),
+        issuesPanel: document.getElementById("issuesPanel"),
+        previewPanel: document.getElementById("previewPanel"),
+        toast: document.getElementById("toast")
+      };
+
+      const state = {
+        text: "",
+        cpm: 300,
+        includePauses: true,
+        targetMode: "60",
+        targetCustom: 60,
+        undoStack: [],
+        activeTab: "issues",
+        isSpeaking: false,
+        timerRunning: false,
+        timerStartMs: 0,
+        timerElapsedMs: 0,
+        timerRaf: null
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            text: state.text.slice(0, 50000),
+            cpm: state.cpm,
+            includePauses: state.includePauses,
+            targetMode: state.targetMode,
+            targetCustom: state.targetCustom
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_e) {
+          // localStorage利用不可時は無視
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          if (typeof parsed.text === "string") state.text = parsed.text.slice(0, 50000);
+          state.cpm = clampNum(parsed.cpm, 150, 550, 300);
+          if (typeof parsed.includePauses === "boolean") state.includePauses = parsed.includePauses;
+          const allowedModes = ["0", "30", "60", "90", "180", "300", "custom"];
+          if (allowedModes.includes(String(parsed.targetMode))) {
+            state.targetMode = String(parsed.targetMode);
+          }
+          state.targetCustom = clampNum(parsed.targetCustom, 5, 7200, 60);
+        } catch (_e) {
+          // 破損JSON時は初期値を使用
+        }
+      }
+
+      function openWorkspace(focusTarget) {
+        el.titleScreen.classList.add("hidden");
+        el.workspaceScreen.classList.remove("hidden");
+        if (focusTarget === "speech") {
+          el.speechCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (focusTarget === "check") {
+          el.checkCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function backToTitle() {
+        stopSpeech();
+        el.workspaceScreen.classList.add("hidden");
+        el.titleScreen.classList.remove("hidden");
+      }
+
+      function pushUndo(prevText) {
+        if (state.undoStack.length >= 20) state.undoStack.shift();
+        state.undoStack.push(prevText);
+        el.btnUndo.disabled = false;
+      }
+
+      function formatDuration(sec) {
+        if (!Number.isFinite(sec) || sec <= 0) return "0秒";
+        const rounded = Math.round(sec);
+        const m = Math.floor(rounded / 60);
+        const s = rounded % 60;
+        if (m === 0) return `${s}秒`;
+        return `${m}分${String(s).padStart(2, "0")}秒`;
+      }
+
+      function getSpeedLabel(cpm) {
+        if (cpm <= 260) return `ゆっくり（${cpm}字/分）`;
+        if (cpm <= 320) return `標準（${cpm}字/分）`;
+        if (cpm <= 390) return `少し速め（${cpm}字/分）`;
+        return `早口・動画（${cpm}字/分）`;
+      }
+
+      function splitSentencesWithRanges(text) {
+        const results = [];
+        let start = 0;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === "。" || ch === "！" || ch === "？" || ch === "!" || ch === "?" || ch === "\n") {
+            const raw = text.slice(start, i + 1);
+            const trimmed = raw.trim();
+            if (trimmed.length > 0) {
+              results.push({ text: trimmed, start, end: i + 1 });
+            }
+            start = i + 1;
+          }
+        }
+        if (start < text.length) {
+          const raw = text.slice(start);
+          const trimmed = raw.trim();
+          if (trimmed.length > 0) {
+            results.push({ text: trimmed, start, end: text.length });
+          }
+        }
+        return results;
+      }
+
+      function getSentenceEnding(sentence) {
+        const clean = sentence.replace(/[。．！？!?」』）\)\s]+$/g, "");
+        if (!clean) return "";
+        const candidates = [
+          "でしょうか", "ませんでした", "でしょう", "ください", "ました", "ません",
+          "ている", "ています", "ており", "ですね", "ですよ", "ます", "です",
+          "だ", "である", "った", "ない", "たい"
+        ];
+        for (const c of candidates) {
+          if (clean.endsWith(c)) return c;
+        }
+        return clean.slice(-2);
+      }
+
+      function checkBrackets(text) {
+        const pairs = { "「": "」", "『": "』", "（": "）", "(": ")", "【": "】" };
+        const closingToOpen = { "」": "「", "』": "『", "）": "（", ")": "(", "】": "【" };
+        const stack = [];
+        const errors = [];
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (pairs[ch]) {
+            stack.push({ ch, index: i });
+          } else if (closingToOpen[ch]) {
+            if (stack.length === 0 || stack[stack.length - 1].ch !== closingToOpen[ch]) {
+              errors.push({ index: i, char: ch, type: "extra_close" });
+            } else {
+              stack.pop();
+            }
+          }
+        }
+        for (const unclosed of stack) {
+          errors.push({ index: unclosed.index, char: unclosed.ch, type: "unclosed" });
+        }
+        return errors;
+      }
+
+      function analyzeText(text) {
+        const totalChars = text.length;
+        const noSpace = text.replace(/[\s\u3000]/g, "");
+        const speakChars = noSpace.replace(/[「」『』（）\(\)【】\[\]・…―─]/g, "").length;
+        const sentences = splitSentencesWithRanges(text);
+
+        // 文字種カウント
+        let kanji = 0, hiragana = 0, katakana = 0, other = 0;
+        for (const ch of noSpace) {
+          if (/[\u4E00-\u9FFF々〆ヵヶ]/.test(ch)) kanji++;
+          else if (/[\u3040-\u309F]/.test(ch)) hiragana++;
+          else if (/[\u30A0-\u30FFー]/.test(ch)) katakana++;
+          else other++;
+        }
+
+        // スピーチ秒数計算
+        const baseSec = speakChars / (state.cpm / 60);
+        let pauseSec = 0;
+        if (state.includePauses && speakChars > 0) {
+          const periodCount = (text.match(/[。！？!?]/g) || []).length;
+          const commaCount = (text.match(/[、，,]/g) || []).length;
+          const lineBreakCount = (text.match(/\n+/g) || []).length;
+          pauseSec = periodCount * 0.45 + commaCount * 0.2 + lineBreakCount * 0.35;
+        }
+        const totalSec = baseSec + pauseSec;
+
+        // 点検項目収集
+        const issues = [];
+        const highlights = []; // { start, end, cls }
+
+        // 1. 長い一文チェック
+        for (const s of sentences) {
+          const sLen = s.text.replace(/[\s\u3000]/g, "").length;
+          if (sLen >= 90) {
+            issues.push({
+              level: "error",
+              title: `一文が長すぎます（${sLen}文字）`,
+              tag: "長さ",
+              body: "90文字を超えています。2〜3文に分けると聴き取りやすくなります。",
+              snippet: s.text.slice(0, 80) + (s.text.length > 80 ? "…" : "")
+            });
+            highlights.push({ start: s.start, end: s.end, cls: "hl-long" });
+          } else if (sLen >= 60) {
+            issues.push({
+              level: "warn",
+              title: `一文がやや長めです（${sLen}文字）`,
+              tag: "長さ",
+              body: "スピーチでは60文字以内を目安に区切ると息継ぎしやすくなります。",
+              snippet: s.text.slice(0, 80) + (s.text.length > 80 ? "…" : "")
+            });
+            highlights.push({ start: s.start, end: s.end, cls: "hl-long" });
+          }
+        }
+
+        // 2. 文末の連続チェック
+        let streak = 0;
+        let prevEnding = "";
+        for (let i = 0; i < sentences.length; i++) {
+          const ending = getSentenceEnding(sentences[i].text);
+          if (ending && ending === prevEnding) {
+            streak++;
+            if (streak === 3) {
+              issues.push({
+                level: "warn",
+                title: `文末「〜${ending}」が3回以上連続しています`,
+                tag: "文末リズム",
+                body: "同じ語尾が続くと単調に聞こえます。体言止めや「〜でしょうか」等を混ぜると自然になります。",
+                snippet: sentences[i].text
+              });
+            }
+          } else {
+            prevEnding = ending;
+            streak = 1;
+          }
+        }
+
+        // 3. 重複表現
+        for (const rule of REDUNDANT_RULES) {
+          rule.pattern.lastIndex = 0;
+          let m;
+          while ((m = rule.pattern.exec(text)) !== null) {
+            issues.push({
+              level: "warn",
+              title: `重複表現：「${m[0]}」`,
+              tag: "表現",
+              body: rule.hint,
+              snippet: text.slice(Math.max(0, m.index - 12), Math.min(text.length, m.index + m[0].length + 12))
+            });
+            highlights.push({ start: m.index, end: m.index + m[0].length, cls: "hl-warn" });
+          }
+        }
+
+        // 4. ら抜き言葉
+        for (const rule of RANUKI_RULES) {
+          rule.pattern.lastIndex = 0;
+          let m;
+          while ((m = rule.pattern.exec(text)) !== null) {
+            issues.push({
+              level: "warn",
+              title: `ら抜き言葉の疑い：「${m[0]}」`,
+              tag: "文法",
+              body: rule.hint,
+              snippet: text.slice(Math.max(0, m.index - 12), Math.min(text.length, m.index + m[0].length + 12))
+            });
+            highlights.push({ start: m.index, end: m.index + m[0].length, cls: "hl-warn" });
+          }
+        }
+
+        // 5. 括弧の対応
+        const bracketErrors = checkBrackets(text);
+        for (const be of bracketErrors) {
+          issues.push({
+            level: "error",
+            title: be.type === "unclosed" ? `閉じられていない括弧「${be.char}」があります` : `対応する開き括弧がない「${be.char}」があります`,
+            tag: "記号",
+            body: "括弧のペアが一致しているか確認してください。",
+            snippet: text.slice(Math.max(0, be.index - 12), Math.min(text.length, be.index + 15))
+          });
+          highlights.push({ start: be.index, end: be.index + 1, cls: "hl-error" });
+        }
+
+        // 6. 全角英数字・連続空白の混在
+        const fullWidthAlnum = text.match(/[Ａ-Ｚａ-ｚ０-９]+/g);
+        if (fullWidthAlnum && fullWidthAlnum.length > 0) {
+          issues.push({
+            level: "info",
+            title: `全角英数字が ${fullWidthAlnum.length} 箇所あります`,
+            tag: "表記ゆれ",
+            body: "「🧹 空白整形」または半角統一すると読みやすくなります。",
+            snippet: fullWidthAlnum.slice(0, 5).join(" / ")
+          });
+        }
+
+        const multiSpace = text.match(/[ 　]{2,}/g);
+        if (multiSpace && multiSpace.length > 0) {
+          issues.push({
+            level: "info",
+            title: `連続したスペースが ${multiSpace.length} 箇所あります`,
+            tag: "整形",
+            body: "「🧹 空白整形」ボタンで余分な空白を整理できます。",
+            snippet: ""
+          });
+        }
+
+        // 7. 漢字率チェック
+        const nonEmptyCount = noSpace.length;
+        const kanjiPct = nonEmptyCount > 0 ? Math.round((kanji / nonEmptyCount) * 100) : 0;
+        if (nonEmptyCount >= 40 && kanjiPct > 42) {
+          issues.push({
+            level: "info",
+            title: `漢字率が高めです（${kanjiPct}%）`,
+            tag: "読みやすさ",
+            body: "一般的に漢字率20〜35%が読みやすいとされます。接続詞や補助動詞をひらがなにすると柔らかくなります。",
+            snippet: ""
+          });
+        }
+
+        // スコア計算
+        let score = 100;
+        for (const it of issues) {
+          if (it.level === "error") score -= 12;
+          else if (it.level === "warn") score -= 6;
+          else if (it.level === "info") score -= 2;
+        }
+        score = Math.max(20, Math.min(100, score));
+
+        return {
+          totalChars,
+          speakChars,
+          sentenceCount: sentences.length,
+          genkoCount: (totalChars / 400).toFixed(1),
+          kanji,
+          hiragana,
+          katakana,
+          other,
+          nonEmptyCount,
+          baseSec,
+          pauseSec,
+          totalSec,
+          issues,
+          highlights,
+          score
+        };
+      }
+
+      function renderHighlights(text, highlights) {
+        if (!text) {
+          el.previewPanel.textContent = "文章を入力すると、指摘箇所をハイライト表示します。";
+          return;
+        }
+        if (highlights.length === 0) {
+          el.previewPanel.textContent = text;
+          return;
+        }
+        // 重複しないように優先順でソート＆マージ
+        const sorted = [...highlights].sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+        const merged = [];
+        let cursor = 0;
+        for (const h of sorted) {
+          if (h.end <= cursor) continue;
+          const s = Math.max(h.start, cursor);
+          if (s < h.end) {
+            merged.push({ start: s, end: h.end, cls: h.cls });
+            cursor = h.end;
+          }
+        }
+
+        let html = "";
+        let pos = 0;
+        for (const m of merged) {
+          if (m.start > pos) {
+            html += escapeHtml(text.slice(pos, m.start));
+          }
+          html += `<span class="${m.cls}">${escapeHtml(text.slice(m.start, m.end))}</span>`;
+          pos = m.end;
+        }
+        if (pos < text.length) {
+          html += escapeHtml(text.slice(pos));
+        }
+        el.previewPanel.innerHTML = html;
+      }
+
+      function updateTargetUI(totalSec) {
+        const targetSec = state.targetMode === "custom" ? state.targetCustom : Number(state.targetMode);
+        if (!targetSec || targetSec <= 0) {
+          el.targetProgress.style.width = "0%";
+          el.targetProgress.className = "progress-fill";
+          el.targetStatus.textContent = "目標時間は設定されていません。";
+          return;
+        }
+        if (totalSec <= 0) {
+          el.targetProgress.style.width = "0%";
+          el.targetProgress.className = "progress-fill";
+          el.targetStatus.textContent = `目標 ${formatDuration(targetSec)} に対して 0%`;
+          return;
+        }
+        const pct = Math.min(100, Math.round((totalSec / targetSec) * 100));
+        el.targetProgress.style.width = `${pct}%`;
+        const diff = totalSec - targetSec;
+        if (diff > 1) {
+          el.targetProgress.className = "progress-fill over";
+          el.targetStatus.textContent = `目標（${formatDuration(targetSec)}）より 約${Math.round(diff)}秒 オーバーしています`;
+        } else if (diff >= -3) {
+          el.targetProgress.className = "progress-fill";
+          el.targetStatus.textContent = `目標（${formatDuration(targetSec)}）にぴったりの長さです！`;
+        } else {
+          el.targetProgress.className = totalSec / targetSec >= 0.8 ? "progress-fill" : "progress-fill warn";
+          el.targetStatus.textContent = `目標（${formatDuration(targetSec)}）まで あと約${Math.round(-diff)}秒 分の余裕があります`;
+        }
+      }
+
+      function renderAll() {
+        const text = state.text;
+        const res = analyzeText(text);
+
+        // Metrics
+        el.mTotalChars.textContent = res.totalChars.toLocaleString();
+        el.mSpeakChars.textContent = res.speakChars.toLocaleString();
+        el.mSentences.textContent = res.sentenceCount.toLocaleString();
+        el.mGenko.textContent = res.genkoCount;
+
+        // Speech
+        el.speechTimeDisplay.textContent = formatDuration(res.totalSec);
+        el.speedBadge.textContent = getSpeedLabel(state.cpm);
+        el.speechExactSec.textContent = `合計 ${res.totalSec.toFixed(1)} 秒`;
+        el.speechPauseInfo.textContent = `間の加算：${res.pauseSec.toFixed(1)} 秒`;
+        updateTargetUI(res.totalSec);
+
+        // Score & Ratio
+        if (!text.trim()) {
+          el.scoreValue.textContent = "--";
+          el.scoreCircle.className = "score-circle";
+          el.scoreGrade.textContent = "文章を入力してください";
+          el.scoreSummary.textContent = "長すぎる文、文末の連続、重複表現、ら抜き言葉、括弧の対応などを自動チェックします。";
+        } else {
+          el.scoreValue.textContent = String(res.score);
+          if (res.score >= 85) {
+            el.scoreCircle.className = "score-circle";
+            el.scoreGrade.textContent = "とても読みやすい文章です！";
+          } else if (res.score >= 65) {
+            el.scoreCircle.className = "score-circle warn";
+            el.scoreGrade.textContent = "おおむね良好（改善ポイントあり）";
+          } else {
+            el.scoreCircle.className = "score-circle bad";
+            el.scoreGrade.textContent = "見直しがおすすめです";
+          }
+          el.scoreSummary.textContent = res.issues.length === 0
+            ? "目立った問題点は見つかりませんでした。"
+            : `${res.issues.length} 件の確認ポイントが見つかりました。`;
+        }
+
+        const totalNonEmpty = res.nonEmptyCount || 1;
+        const kPct = res.nonEmptyCount ? Math.round((res.kanji / totalNonEmpty) * 100) : 0;
+        const hPct = res.nonEmptyCount ? Math.round((res.hiragana / totalNonEmpty) * 100) : 0;
+        const kataPct = res.nonEmptyCount ? Math.round((res.katakana / totalNonEmpty) * 100) : 0;
+        const oPct = res.nonEmptyCount ? Math.max(0, 100 - kPct - hPct - kataPct) : 0;
+
+        el.barKanji.style.width = `${kPct}%`;
+        el.barHiragana.style.width = `${hPct}%`;
+        el.barKatakana.style.width = `${kataPct}%`;
+        el.barOther.style.width = `${oPct}%`;
+        el.ratioLegend.innerHTML =
+          `<span><i class="legend-dot ratio-kanji"></i>漢字 ${kPct}%</span>` +
+          `<span><i class="legend-dot ratio-hiragana"></i>ひらがな ${hPct}%</span>` +
+          `<span><i class="legend-dot ratio-katakana"></i>カタカナ ${kataPct}%</span>` +
+          `<span><i class="legend-dot ratio-other"></i>英数・記号 ${oPct}%</span>`;
+
+        // Issues
+        el.issueCount.textContent = String(res.issues.length);
+        if (!text.trim()) {
+          el.issuesPanel.innerHTML =
+            `<div class="issue-item level-info">` +
+            `<div class="issue-head"><span>待機中</span><span class="issue-tag">案内</span></div>` +
+            `<div class="issue-body">左の入力欄に文章を貼り付けると、ここに点検結果が表示されます。</div>` +
+            `</div>`;
+        } else if (res.issues.length === 0) {
+          el.issuesPanel.innerHTML =
+            `<div class="issue-item level-ok">` +
+            `<div class="issue-head"><span>チェック完了・指摘なし</span><span class="issue-tag">良好</span></div>` +
+            `<div class="issue-body">一文の長さ・文末の連続・重複表現・括弧の対応ともに問題ありません。</div>` +
+            `</div>`;
+        } else {
+          el.issuesPanel.innerHTML = res.issues.map((it) => {
+            const snip = it.snippet ? `<div class="issue-snippet">${escapeHtml(it.snippet)}</div>` : "";
+            return (
+              `<div class="issue-item level-${escapeHtml(it.level)}">` +
+              `<div class="issue-head"><span>${escapeHtml(it.title)}</span><span class="issue-tag">${escapeHtml(it.tag)}</span></div>` +
+              `<div class="issue-body">${escapeHtml(it.body)}</div>` +
+              `${snip}` +
+              `</div>`
+            );
+          }).join("");
+        }
+
+        renderHighlights(text, res.highlights);
+      }
+
+      // ===== 音声読み上げ =====
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        state.isSpeaking = false;
+        el.btnSpeakToggle.textContent = "🔊 音声で読み上げ";
+      }
+
+      function toggleSpeech() {
+        if (!("speechSynthesis" in window)) {
+          showToast("このブラウザは音声読み上げに非対応です");
+          return;
+        }
+        if (state.isSpeaking) {
+          stopSpeech();
+          return;
+        }
+        const text = state.text.trim();
+        if (!text) {
+          showToast("読み上げる文章を入力してください");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "ja-JP";
+        utter.rate = Math.min(1.6, Math.max(0.75, state.cpm / 300));
+        utter.onend = () => {
+          state.isSpeaking = false;
+          el.btnSpeakToggle.textContent = "🔊 音声で読み上げ";
+        };
+        utter.onerror = () => {
+          state.isSpeaking = false;
+          el.btnSpeakToggle.textContent = "🔊 音声で読み上げ";
+        };
+        state.isSpeaking = true;
+        el.btnSpeakToggle.textContent = "⏹️ 読み上げ停止";
+        window.speechSynthesis.speak(utter);
+      }
+
+      // ===== 練習タイマー =====
+      function renderTimer(ms) {
+        const totalSec = ms / 1000;
+        const m = Math.floor(totalSec / 60);
+        const s = Math.floor(totalSec % 60);
+        const tenth = Math.floor((ms % 1000) / 100);
+        el.practiceTimerDisplay.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${tenth}`;
+      }
+
+      function tickTimer() {
+        if (!state.timerRunning) return;
+        const now = performance.now();
+        renderTimer(state.timerElapsedMs + (now - state.timerStartMs));
+        state.timerRaf = requestAnimationFrame(tickTimer);
+      }
+
+      function toggleTimer() {
+        if (state.timerRunning) {
+          state.timerElapsedMs += performance.now() - state.timerStartMs;
+          state.timerRunning = false;
+          if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+          el.btnTimerToggle.textContent = "▶ タイマー再開";
+        } else {
+          state.timerStartMs = performance.now();
+          state.timerRunning = true;
+          el.btnTimerToggle.textContent = "⏸️ 一時停止";
+          tickTimer();
+        }
+      }
+
+      function resetTimer() {
+        state.timerRunning = false;
+        if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+        state.timerElapsedMs = 0;
+        renderTimer(0);
+        el.btnTimerToggle.textContent = "⏱️ 練習タイマー開始";
+      }
+
+      // ===== 空白・全角整形 =====
+      function cleanFormatText() {
+        if (!state.text) {
+          showToast("整形する文章がありません");
+          return;
+        }
+        pushUndo(state.text);
+        let formatted = state.text
+          .replace(/\r\n?/g, "\n")
+          .replace(/[Ａ-Ｚａ-ｚ０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .replace(/[ \t\u3000]+$/gm, "")
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/\n{3,}/g, "\n\n");
+        state.text = formatted;
+        el.sourceText.value = formatted;
+        saveState();
+        renderAll();
+        showToast("空白と全角英数字を整形しました");
+      }
+
+      // ===== イベント登録 =====
+      el.btnStartTool.addEventListener("click", () => openWorkspace());
+      el.btnStartSample.addEventListener("click", () => {
+        pushUndo(state.text);
+        state.text = SAMPLE_TEXT;
+        el.sourceText.value = SAMPLE_TEXT;
+        saveState();
+        renderAll();
+        openWorkspace();
+      });
+      el.btnModeSpeech.addEventListener("click", () => openWorkspace("speech"));
+      el.btnModeCheck.addEventListener("click", () => openWorkspace("check"));
+      [el.btnModeSpeech, el.btnModeCheck].forEach((card) => {
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+      el.btnBackTitle.addEventListener("click", backToTitle);
+      el.btnReload.addEventListener("click", () => {
+        saveState();
+        window.location.reload();
+      });
+
+      el.sourceText.addEventListener("input", () => {
+        state.text = el.sourceText.value;
+        saveState();
+        renderAll();
+      });
+
+      el.btnPaste.addEventListener("click", async () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          el.sourceText.focus();
+          showToast("Ctrl+V（または長押し）で貼り付けてください");
+          return;
+        }
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (!clip) {
+            showToast("クリップボードが空です");
+            return;
+          }
+          pushUndo(state.text);
+          state.text = clip;
+          el.sourceText.value = clip;
+          saveState();
+          renderAll();
+          showToast("クリップボードから貼り付けました");
+        } catch (_e) {
+          el.sourceText.focus();
+          showToast("貼り付け権限がないため、入力欄に直接貼り付けてください");
+        }
+      });
+
+      el.btnSample.addEventListener("click", () => {
+        pushUndo(state.text);
+        state.text = SAMPLE_TEXT;
+        el.sourceText.value = SAMPLE_TEXT;
+        saveState();
+        renderAll();
+        showToast("サンプル文章を読み込みました");
+      });
+
+      el.btnCleanFormat.addEventListener("click", cleanFormatText);
+
+      el.btnUndo.addEventListener("click", () => {
+        if (state.undoStack.length === 0) return;
+        const prev = state.undoStack.pop();
+        state.text = prev;
+        el.sourceText.value = prev;
+        el.btnUndo.disabled = state.undoStack.length === 0;
+        saveState();
+        renderAll();
+        showToast("ひとつ前の状態に戻しました");
+      });
+
+      el.btnCopyText.addEventListener("click", async () => {
+        if (!state.text) {
+          showToast("コピーする文章がありません");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(state.text);
+          showToast("文章をコピーしました");
+        } catch (_e) {
+          el.sourceText.select();
+          showToast("選択しました（Ctrl+Cでコピーできます）");
+        }
+      });
+
+      el.btnClear.addEventListener("click", () => {
+        if (!state.text) return;
+        pushUndo(state.text);
+        state.text = "";
+        el.sourceText.value = "";
+        stopSpeech();
+        saveState();
+        renderAll();
+        showToast("文章をクリアしました");
+      });
+
+      function syncSpeedUI(cpm) {
+        state.cpm = clampNum(cpm, 150, 550, 300);
+        el.cpmSlider.value = String(state.cpm);
+        el.cpmValueLabel.textContent = `${state.cpm} 文字/分`;
+        el.presetBtns.forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.cpm) === state.cpm);
+        });
+      }
+
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          syncSpeedUI(Number(btn.dataset.cpm));
+          saveState();
+          renderAll();
+        });
+      });
+
+      el.cpmSlider.addEventListener("input", () => {
+        syncSpeedUI(Number(el.cpmSlider.value));
+        saveState();
+        renderAll();
+      });
+
+      el.includePauses.addEventListener("change", () => {
+        state.includePauses = el.includePauses.checked;
+        saveState();
+        renderAll();
+      });
+
+      el.targetPreset.addEventListener("change", () => {
+        state.targetMode = el.targetPreset.value;
+        el.targetCustomSec.classList.toggle("hidden", state.targetMode !== "custom");
+        saveState();
+        renderAll();
+      });
+
+      el.targetCustomSec.addEventListener("input", () => {
+        state.targetCustom = clampNum(el.targetCustomSec.value, 5, 7200, 60);
+        saveState();
+        renderAll();
+      });
+
+      el.btnSpeakToggle.addEventListener("click", toggleSpeech);
+      el.btnTimerToggle.addEventListener("click", toggleTimer);
+      el.btnTimerReset.addEventListener("click", resetTimer);
+
+      function switchInspectTab(tab) {
+        state.activeTab = tab;
+        const isIssues = tab === "issues";
+        el.tabIssues.classList.toggle("active", isIssues);
+        el.tabPreview.classList.toggle("active", !isIssues);
+        el.tabIssues.setAttribute("aria-selected", String(isIssues));
+        el.tabPreview.setAttribute("aria-selected", String(!isIssues));
+        el.issuesPanel.classList.toggle("hidden", !isIssues);
+        el.previewPanel.classList.toggle("hidden", isIssues);
+      }
+
+      el.tabIssues.addEventListener("click", () => switchInspectTab("issues"));
+      el.tabPreview.addEventListener("click", () => switchInspectTab("preview"));
+
+      // ===== 初期化 =====
+      loadState();
+      el.sourceText.value = state.text;
+      syncSpeedUI(state.cpm);
+      el.includePauses.checked = state.includePauses;
+      el.targetPreset.value = state.targetMode;
+      el.targetCustomSec.value = String(state.targetCustom);
+      el.targetCustomSec.classList.toggle("hidden", state.targetMode !== "custom");
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
